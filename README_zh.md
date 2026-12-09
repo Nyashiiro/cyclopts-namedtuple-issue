@@ -1,0 +1,103 @@
+# Cyclopts NamedTuple 字段元数据问题
+
+## 背景
+
+我和 AI 助手在搭建一个简单的命令行工具时，发现 Cyclopts 的 `NamedTuple` 参数组存在字段元数据未生效的现象。
+
+我们使用 `NamedTuple` 定义参数组，并在字段的 `Annotated` 中通过 `Parameter` 配置 `help`、`group` 和 `validator`；字段默认值则由字段赋值 `= 1280` 提供。实际运行时，`Parameter` 中的 `help` 和 `group` 没有正确控制帮助页面，`validator` 似乎也从未执行，但 `[default: 1280]` 显示正常。
+
+将校验器移到整个参数组的 `Parameter` 上后，它可以产生预期的行为，但校验器因此被迫接收整个参数组。另一方面，改用 `@dataclass` 定义相同语义的参数组时，这些配置可以正常工作。这让我们把问题范围收缩到 `NamedTuple` 的字段解析。
+
+查阅文档和相关源码后，我们猜测原因可能与 `get_type_hints()` 的调用方式有关：解析 `NamedTuple` 字段时可能需要显式传入 `include_extras=True`，否则就会自动剥离 `typing.Annotated`，只留下纯 `T`（值类型）。
+
+因此，我们建立了这个独立仓库，希望脱离原项目复现问题，并通过最小实验验证或证伪上述猜想，最终向上游提交包含合理上下文的 issue。
+
+## 环境与安装
+
+上述问题发生时使用
+```version
+Python 3.15.2
+Cyclopts 5.7.3
+```
+原问题的虚拟环境由 pixi 管理，包从 conda 源安装。下述复现路径因此用 pixi 书写
+由于原始问题发生时虚拟环境由 pixi 管理，下述复现路径使用 pixi 操作
+我推测包来源与环境管理工具都不影响结论
+(实测结果应该与使用 conda 或 pypi，使用 venv 或 uv 无关，对应的操作方式我稍后再补)
+
+## 复现问题
+
+先确认版本
+```bash
+pixi run python --version
+pixi run python -c "import importlib.metadata; print(importlib.metadata.version('cyclopts'))"
+# 预期返回 
+# Python 3.15.2
+# 5.7.3
+```
+
+执行
+```bash
+pixi run python repro.py --help
+pixi run python repro.py --width 640
+pixi run python repro.py --width 0
+```
+
+
+在 repro.py 中，我们使用
+```python
+output_group = Group("Output")  # line 14
+
+# line 17 ~ 30
+def validate_width(type_, value: int) -> None:
+    if value <= 0:
+        raise ValueError("Width must be greater than zero.")
+
+
+class ImageOptions(NamedTuple):
+    width: Annotated[
+        int,
+        Parameter(
+            group=output_group,
+            help="Output width in pixels.",
+            validator=validate_width,
+        ),
+    ] = 1280
+
+
+# ......
+# line 47 ~ 52
+@app.default
+def cli(
+    source: str = "frame.png",
+    options: Annotated[ImageOptions, Parameter(name="*")] = ImageOptions(),
+) -> None:
+    print(resize_image(source, options.width))
+```
+
+因此预期输出是
+
+| 命令 | 预期 |
+| --- | --- |
+| `repro.py --help` | WIDTH 位于 `Output` 分组下，且显示 `Output width in pixels.` |
+| `repro.py --width 640` | 正常输出 `... -> 640x360`，退出码 0 |
+| `repro.py --width 0` | 校验失败，报 `Width must be greater than zero.`，退出码非 0 |
+
+但实测输出为
+
+```
+> repro.py --help
+Usage: repro.py [ARGS]
+
+╭─ Commands ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ --help (-h)  Display this message and exit.                                                                          │
+│ --version    Display application version.                                                                            │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+╭─ Parameters ─────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ SOURCE --source  [default: frame.png]                                                                                │
+│ WIDTH --width    [default: 1280]                                                                                     │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+> repro.py --width 640
+frame.png: 1920x1080 -> 640x360
+> repro.py --width 0
+frame.png: 1920x1080 -> 0x0
+```
