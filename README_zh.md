@@ -182,3 +182,43 @@ def _dataclass_field_infos(hint) -> dict[str, FieldInfo]:
 
 这与前面的实验结果一致：dataclass 路径保留了 `Parameter`，
 NamedTuple 路径则在字段解析时将其剥离。
+
+### `include_extras=True` 候选修复验证
+
+为了验证这个差异是否能够解释问题，我们新增 `verify_include_extras.py`。
+该脚本仅在当前进程中猴子补丁 NamedTuple 字段解析函数，不修改安装包；
+被测试的命令仍然原样从 `repro.py` 导入。
+
+候选修改只有一行：
+
+```diff
+- type_hints = get_type_hints(hint)
++ type_hints = get_type_hints(hint, include_extras=True)
+```
+
+重新执行与原始复现相同的检查：
+
+```bash
+pixi run python verify_include_extras.py --help
+pixi run python verify_include_extras.py --width 640
+pixi run python verify_include_extras.py --width 0
+```
+
+实测结果：
+
+| 检查 | 打补丁后的 NamedTuple |
+| --- | --- |
+| `--help` | `Output` 分组和字段帮助文本均恢复 |
+| 默认值 | `[default: 1280]` 保持正常 |
+| `--width 640` | 正常输出 `frame.png: 1920x1080 -> 640x360` |
+| `--width 0` | 报 `Width must be greater than zero.`，退出码为 2 |
+
+因此，在这个最小复现中，为 NamedTuple 字段解析传入
+`include_extras=True`，可以同时恢复 `help`、`group` 和字段级 `validator`，
+验证了我们对直接原因的猜想。
+
+## 结论
+
+Cyclopts 5.7.3 能从 NamedTuple 中识别字段及其默认值，但其字段解析路径没有保留 `Annotated` 中的 `Parameter` 元数据。
+相同配置在 dataclass 中正常，
+而仅为 NamedTuple 解析路径补充 `include_extras=True` 后，本复现中的帮助分组、帮助文本和字段校验均恢复正常。
