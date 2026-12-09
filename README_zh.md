@@ -1,8 +1,10 @@
 # Cyclopts NamedTuple 字段元数据问题
 
+本仓库用于复现 Cyclopts 5.7.3 使用 NamedTuple 作为参数组时 Parameter 元数据丢失/未生效的问题。
+
 ## 背景
 
-我和 AI 助手在搭建一个简单的命令行工具时，发现 Cyclopts 的 `NamedTuple` 参数组存在字段元数据未生效的现象。
+我和 AI 助手在搭建一个简单的命令行工具时，发现 Cyclopts 的 `NamedTuple` 参数组存在字段元数据未生效的现象：
 
 我们使用 `NamedTuple` 定义参数组，并在字段的 `Annotated` 中通过 `Parameter` 配置 `help`、`group` 和 `validator`；字段默认值则由字段赋值 `= 1280` 提供。实际运行时，`Parameter` 中的 `help` 和 `group` 没有正确控制帮助页面，`validator` 似乎也从未执行，但 `[default: 1280]` 显示正常。
 
@@ -19,12 +21,14 @@
 Python 3.15.2
 Cyclopts 5.7.3
 ```
+
 原问题的虚拟环境由 pixi 管理，包从 conda 源安装。下述复现路径因此用 pixi 书写
 由于原始问题发生时虚拟环境由 pixi 管理，下述复现路径使用 pixi 操作
+
 我推测包来源与环境管理工具都不影响结论
 (实测结果应该与使用 conda 或 pypi，使用 venv 或 uv 无关，对应的操作方式我稍后再补)
 
-## 复现问题
+## 复现与实验过程
 
 先确认版本
 ```bash
@@ -34,6 +38,8 @@ pixi run python -c "import importlib.metadata; print(importlib.metadata.version(
 # Python 3.15.2
 # 5.7.3
 ```
+
+### 问题复现（repro.py）
 
 执行
 ```bash
@@ -84,7 +90,7 @@ def cli(
 
 但实测输出为
 
-```
+```text
 > repro.py --help
 Usage: repro.py [ARGS]
 
@@ -101,7 +107,6 @@ frame.png: 1920x1080 -> 640x360
 > repro.py --width 0
 frame.png: 1920x1080 -> 0x0
 ```
-
 
 ### 对照实验（control_dataclass.py）
 
@@ -136,3 +141,44 @@ pixi run python control_dataclass.py --width 0
 | `--help` | `WIDTH` 位于 `Output` 分组，帮助文本正常 |
 | `--width 640` | 输出 `frame.png: 1920x1080 -> 640x360` |
 | `--width 0` | 报 `Width must be greater than zero.`，退出码为 2 |
+
+### `get_type_hints` 诊断
+
+我们新增 `diagnose_type_hints.py`，直接比较两种参数组在不同 `include_extras` 设置下的字段解析结果：
+
+```bash
+pixi run python diagnose_type_hints.py
+```
+
+结果如下：
+
+| 参数组 | `include_extras` | `width` 的解析结果 | `Parameter` 数量 |
+| --- | --- | --- | --- |
+| NamedTuple | `False` | `int` | 0 |
+| NamedTuple | `True` | `Annotated[int, Parameter(...)]` | 1 |
+| dataclass | `False` | `int` | 0 |
+| dataclass | `True` | `Annotated[int, Parameter(...)]` | 1 |
+
+这说明，默认剥离 `Annotated` 元数据是 `get_type_hints()` 的通用行为，
+并非 NamedTuple 自身特殊。因此，我们继续检查 Cyclopts 对两种参数组采用的字段解析路径。
+
+在 Cyclopts 5.7.3 的 `cyclopts/field_info.py` 中，NamedTuple 路径为：
+
+```python
+def _namedtuple_field_infos(hint) -> dict[str, FieldInfo]:
+    out = {}
+    type_hints = get_type_hints(hint)
+    # ...
+```
+
+dataclass 路径则显式保留了 extras：
+
+```python
+def _dataclass_field_infos(hint) -> dict[str, FieldInfo]:
+    # ...
+    type_hints = get_type_hints(hint, include_extras=True)
+    # ...
+```
+
+这与前面的实验结果一致：dataclass 路径保留了 `Parameter`，
+NamedTuple 路径则在字段解析时将其剥离。
