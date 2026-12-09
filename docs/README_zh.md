@@ -1,10 +1,10 @@
-[English](README.md) | **简体中文**
+[English](../README.md) | **简体中文**
 
 # Cyclopts NamedTuple 字段元数据问题
 
 本仓库用于复现 Cyclopts 5.7.3 使用 NamedTuple 作为参数组时 Parameter 元数据丢失/未生效的问题。
 
-完整构建哈希、包下载地址及对应上游源码锚点见 [ENVIRONMENT.md](./ENVIRONMENT.md)。
+完整构建哈希、包下载地址及对应上游源码锚点见 [ENVIRONMENT.md](../ENVIRONMENT.md)。
 
 ## 目录
 

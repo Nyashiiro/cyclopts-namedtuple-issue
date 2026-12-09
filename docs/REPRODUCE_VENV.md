@@ -1,20 +1,19 @@
-**English** | [简体中文](REPRODUCE_UV_zh.md)
+**English** | [简体中文](REPRODUCE_VENV_zh.md)
 
-# Reproducing the Cyclopts NamedTuple Field Metadata Issue with uv
+# Reproducing the Cyclopts NamedTuple Field Metadata Issue with venv
 
-See [README.md](README.md) for the main reproduction procedure.
-This guide instead uses `uv` to create a virtual environment and installs the same version of Cyclopts from PyPI, in order to check whether the issue depends on the package source or environment management tool.
+See [README.md](../README.md) for the main reproduction procedure.
+This guide instead uses the Python standard library's `venv` module to create a virtual environment and installs the same version of Cyclopts from PyPI, in order to check whether the issue depends on the package source or environment management tool.
 
 The experimental scripts, sequence of steps, and success criteria are the same as in the main document. Run all commands below from the repository root.
-This procedure is also run automatically by this repository's CI on Linux, Windows, and macOS.
 
 ## Create the Environment and Install Dependencies
 
-Python 3.11 or later and `uv` are required. In Git Bash on Windows, run:
+Python 3.11 or later is required. In Git Bash on Windows, run:
 
 ```bash
-uv venv .venv
-uv pip install --python .venv/Scripts/python.exe cyclopts==5.7.3
+python -m venv .venv
+.venv/Scripts/python.exe -m pip install cyclopts==5.7.3
 ```
 
 On Linux or macOS, replace `.venv/Scripts/python.exe` in the subsequent commands with `.venv/bin/python`.
@@ -94,8 +93,8 @@ With the patch applied, the `Output` group, field help text, and field-level val
 
 ## Conclusion
 
-Using Cyclopts 5.7.3 from PyPI in a `uv`-managed virtual environment produces the same results as the main Pixi/conda-forge procedure:
+Using Cyclopts 5.7.3 from PyPI in a standard `venv` virtual environment produces the same results as the main Pixi/conda-forge procedure:
 
 NamedTuple fields and their default values are recognized, but the `Parameter` metadata in each field's `Annotated` annotation is discarded. The dataclass control works correctly, and adding `include_extras=True` solely to the NamedTuple resolution path restores the behavior covered by this reproduction.
 
-See the [main document](README.md) for the full output and source-code analysis.
+See the [main document](../README.md) for the full output and source-code analysis.

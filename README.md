@@ -1,4 +1,4 @@
-**English** | [简体中文](README_zh.md)
+**English** | [简体中文](docs/README_zh.md)
 
 # Cyclopts NamedTuple Field Metadata Issue
 
@@ -42,8 +42,8 @@ The virtual environment for the original issue was managed by pixi, with package
 
 Alternative reproduction procedures:
 
-- To reproduce with venv, see [REPRODUCE_VENV.md](REPRODUCE_VENV.md).
-- To reproduce with uv, see [REPRODUCE_UV.md](REPRODUCE_UV.md).
+- To reproduce with venv, see [REPRODUCE_VENV.md](docs/REPRODUCE_VENV.md).
+- To reproduce with uv, see [REPRODUCE_UV.md](docs/REPRODUCE_UV.md).
 
 ## Reproduction and Experiments
 
