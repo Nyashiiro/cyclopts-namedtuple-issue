@@ -1,6 +1,7 @@
 # pixi environments
 .pixi/*
 !.pixi/config.toml
+.ci/.pixi/
 
 # Python virtual environments
 .venv/

@@ -1,0 +1,68 @@
+environments = ["venv", "uv", "pixi"]
+
+[[checks]]
+name = "NamedTuple help omits field metadata"
+script = "repro.py"
+args = ["--help"]
+contains = ["WIDTH", "[default: 1280]"]
+not_contains = ["Output width in pixels."]
+
+[[checks]]
+name = "NamedTuple accepts a valid width"
+script = "repro.py"
+args = ["--width", "640"]
+contains = ["frame.png: 1920x1080 -> 640x360"]
+
+[[checks]]
+name = "NamedTuple field validator is skipped"
+script = "repro.py"
+args = ["--width", "0"]
+contains = ["frame.png: 1920x1080 -> 0x0"]
+
+[[checks]]
+name = "dataclass help retains field metadata"
+script = "control_dataclass.py"
+args = ["--help"]
+contains = ["Output", "Output width in pixels.", "[default: 1280]"]
+
+[[checks]]
+name = "dataclass accepts a valid width"
+script = "control_dataclass.py"
+args = ["--width", "640"]
+contains = ["frame.png: 1920x1080 -> 640x360"]
+
+[[checks]]
+name = "dataclass field validator rejects zero"
+script = "control_dataclass.py"
+args = ["--width", "0"]
+exit_code = 2
+contains = ["Width must be greater than zero."]
+
+[[checks]]
+name = "type-hint diagnosis preserves extras only on request"
+script = "diagnose_type_hints.py"
+contains = [
+  "include_extras=False",
+  "include_extras=True",
+  "Parameter metadata count: 0",
+  "Parameter metadata count: 1",
+]
+
+[[checks]]
+name = "patched NamedTuple help retains field metadata"
+script = "verify_include_extras.py"
+args = ["--help"]
+contains = ["Output", "Output width in pixels.", "[default: 1280]"]
+
+[[checks]]
+name = "patched NamedTuple accepts a valid width"
+script = "verify_include_extras.py"
+args = ["--width", "640"]
+contains = ["frame.png: 1920x1080 -> 640x360"]
+
+[[checks]]
+name = "patched NamedTuple field validator rejects zero"
+script = "verify_include_extras.py"
+args = ["--width", "0"]
+exit_code = 2
+contains = ["Width must be greater than zero."]

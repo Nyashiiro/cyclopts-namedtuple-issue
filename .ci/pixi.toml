@@ -1,0 +1,14 @@
+[workspace]
+name = "cyclopts-namedtuple-issue-ci"
+channels = ["conda-forge"]
+platforms = ["linux-64", "win-64", "osx-64", "osx-arm64"]
+
+[dependencies]
+python = "3.15.2.*"
+uv = "*"
+
+[tasks]
+ci = "python scripts/run_ci.py"
+ci-venv = "python scripts/run_ci.py --environment venv"
+ci-uv = "python scripts/run_ci.py --environment uv"
+ci-pixi = "python scripts/run_ci.py --environment pixi"
