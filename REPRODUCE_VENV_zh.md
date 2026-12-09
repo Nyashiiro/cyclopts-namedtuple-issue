@@ -1,3 +1,5 @@
+[English](REPRODUCE_VENV.md) | **简体中文**
+
 # 使用 venv 复现 Cyclopts NamedTuple 字段元数据问题
 
 主复现流程见 [README_zh.md](README_zh.md)。

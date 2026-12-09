@@ -1,8 +1,21 @@
+[English](README.md) | **简体中文**
+
 # Cyclopts NamedTuple 字段元数据问题
 
 本仓库用于复现 Cyclopts 5.7.3 使用 NamedTuple 作为参数组时 Parameter 元数据丢失/未生效的问题。
 
 完整构建哈希、包下载地址及对应上游源码锚点见 [ENVIRONMENT.md](./ENVIRONMENT.md)。
+
+## 目录
+
+- [背景](#背景)
+- [环境与安装](#环境与安装)
+- [复现与实验过程](#复现与实验过程)
+  - [问题复现（repro.py）](#问题复现repropy)
+  - [对照实验（control_dataclass.py）](#对照实验control_dataclasspy)
+  - [`get_type_hints` 诊断](#get_type_hints-诊断)
+  - [`include_extras=True` 候选修复验证](#include_extrastrue-候选修复验证)
+- [结论](#结论)
 
 ## 背景
 
