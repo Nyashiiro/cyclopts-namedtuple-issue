@@ -26,7 +26,10 @@ Cyclopts 5.7.3
 
 原问题的虚拟环境由 pixi 管理，包从 conda-forge 安装，因此下述复现路径使用 pixi 操作。
 
-使用 venv 复现见 [REPRODUCE_VENV_zh.md](REPRODUCE_VENV_zh.md)。
+其他复现路径：
+
+- 使用 venv 复现见 [REPRODUCE_VENV_zh.md](REPRODUCE_VENV_zh.md)。
+- 使用 uv 复现见 [REPRODUCE_UV_zh.md](REPRODUCE_UV_zh.md)。
 
 ## 复现与实验过程
 
@@ -223,4 +226,4 @@ Cyclopts 5.7.3 能从 NamedTuple 中识别字段及其默认值，但其字段�
 相同配置在 dataclass 中正常，
 而仅为 NamedTuple 解析路径补充 `include_extras=True` 后，本复现中的帮助分组、帮助文本和字段校验均恢复正常。
 
-以上结果已在 Pixi 管理的 conda-forge 环境和 venv 虚拟环境中的 PyPI 包上得到一致验证。
+以上结果已在 Pixi 管理的 conda-forge 环境，以及 venv 和 uv 管理的 PyPI 虚拟环境中得到一致验证。

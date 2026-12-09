@@ -1,10 +1,10 @@
 # Environment & Package Provenance
 
-This document records the exact package artifacts, checksums, and pinned upstream source references used to reproduce and verify the issue across both a `pixi` (`conda-forge`) environment and a standard `venv` (`PyPI`) environment.
+This document records the exact package artifacts, checksums, and pinned upstream source references used to reproduce and verify the issue across Pixi (`conda-forge`), standard venv (`PyPI`), and uv (`PyPI`) environments.
 
 ## Summary
 
-- **Python**: `3.15.2` *(tested in both Pixi and venv)*
+- **Python**: `3.15.2` *(tested with Pixi, venv, and uv)*
 - **Cyclopts**: `5.7.3`
 - **Upstream Commit**: [`1e1be27c4751a414acc25961be1001f707bf3c4b`](https://github.com/BrianPugh/cyclopts/commit/1e1be27c4751a414acc25961be1001f707bf3c4b) (`v5.7.3`)
 
@@ -24,7 +24,7 @@ conda-forge/noarch::cyclopts=5.7.3=pyh5ded981_0
 
 *(Metadata recorded from the local Pixi environment's `conda-meta/cyclopts-5.7.3-pyh5ded981_0.json`.)*
 
-## 2. PyPI Artifacts (`venv`)
+## 2. PyPI Artifacts (`venv` and `uv`)
 
 Installed package spec:
 
@@ -32,7 +32,7 @@ Installed package spec:
 cyclopts==5.7.3
 ```
 
-### Pure-Python Wheel (used in `venv`)
+### Pure-Python Wheel (used in `venv` and `uv`)
 
 - **Filename**: `cyclopts-5.7.3-py3-none-any.whl`
 - **SHA-256**: `c73c75ebabc27b1d609eb544a804d6a222d932e6759ac13442a2b3fa1b4ea74f`
