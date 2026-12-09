@@ -101,3 +101,38 @@ frame.png: 1920x1080 -> 640x360
 > repro.py --width 0
 frame.png: 1920x1080 -> 0x0
 ```
+
+
+### 对照实验（control_dataclass.py）
+
+为了排除业务函数、字段默认值、`Parameter(name="*")` 以及 `Parameter` 配置本身的影响，
+我们新增 `control_dataclass.py`。除将参数组从 `NamedTuple` 改为 `@dataclass` 外，
+字段、默认值、校验器和业务逻辑均与 `repro.py` 保持一致
+
+```diff
+- class ImageOptions(NamedTuple):
++ @dataclass
++ class ImageOptions:
+    width: Annotated[
+        int,
+        Parameter(
+            group=output_group,
+            help="Output width in pixels.",
+            validator=validate_width,
+        ),
+    ] = 1280
+```
+
+执行：
+
+```bash
+pixi run python control_dataclass.py --help
+pixi run python control_dataclass.py --width 640
+pixi run python control_dataclass.py --width 0
+```
+
+| 检查 | dataclass 对照结果 |
+| --- | --- |
+| `--help` | `WIDTH` 位于 `Output` 分组，帮助文本正常 |
+| `--width 640` | 输出 `frame.png: 1920x1080 -> 640x360` |
+| `--width 0` | 报 `Width must be greater than zero.`，退出码为 2 |
