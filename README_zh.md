@@ -2,6 +2,8 @@
 
 本仓库用于复现 Cyclopts 5.7.3 使用 NamedTuple 作为参数组时 Parameter 元数据丢失/未生效的问题。
 
+完整构建哈希、包下载地址及对应上游源码锚点见 [ENVIRONMENT.md](./ENVIRONMENT.md)。
+
 ## 背景
 
 我和 AI 助手在搭建一个简单的命令行工具时，发现 Cyclopts 的 `NamedTuple` 参数组存在字段元数据未生效的现象：
@@ -22,11 +24,9 @@ Python 3.15.2
 Cyclopts 5.7.3
 ```
 
-原问题的虚拟环境由 pixi 管理，包从 conda 源安装。下述复现路径因此用 pixi 书写
-由于原始问题发生时虚拟环境由 pixi 管理，下述复现路径使用 pixi 操作
+原问题的虚拟环境由 pixi 管理，包从 conda-forge 安装，因此下述复现路径使用 pixi 操作。
 
-我推测包来源与环境管理工具都不影响结论
-(实测结果应该与使用 conda 或 pypi，使用 venv 或 uv 无关，对应的操作方式我稍后再补)
+使用 venv 复现见 [REPRODUCE_VENV_zh.md](REPRODUCE_VENV_zh.md)。
 
 ## 复现与实验过程
 
@@ -222,3 +222,5 @@ pixi run python verify_include_extras.py --width 0
 Cyclopts 5.7.3 能从 NamedTuple 中识别字段及其默认值，但其字段解析路径没有保留 `Annotated` 中的 `Parameter` 元数据。
 相同配置在 dataclass 中正常，
 而仅为 NamedTuple 解析路径补充 `include_extras=True` 后，本复现中的帮助分组、帮助文本和字段校验均恢复正常。
+
+以上结果已在 Pixi 管理的 conda-forge 环境和 venv 虚拟环境中的 PyPI 包上得到一致验证。
